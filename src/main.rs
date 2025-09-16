@@ -1,13 +1,11 @@
 mod copy;
 mod macho;
-mod nix;
-mod paths;
 
 use anyhow::{bail, Context, Result};
 use apple_codesign::{BundleSigner, SigningSettings};
 use clap::{Args, Parser};
 use copy::recursive_writable_copy;
-use std::{fs, path::Path};
+use std::{fs, path::Path, path::PathBuf};
 
 /// A darwin-compatible alternative to nix-bundle
 #[derive(Parser, Debug)]
@@ -54,7 +52,10 @@ fn main() -> Result<()> {
     if let Some(file) = args.mode.file {
         args.build_args.extend(["--file".into(), file]);
     }
-    let outputs = nix::build(args.installables, args.build_args)?;
+    let outputs: Vec<PathBuf> = args.installables
+        .iter()
+        .map(|s| PathBuf::from(s))
+        .collect();
 
     let results_path = std::env::current_dir()?.join("results");
     std::fs::create_dir_all(&results_path)?;

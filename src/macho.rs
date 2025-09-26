@@ -67,3 +67,18 @@ pub(crate) fn add_rpath_and_change_libraries(
     }
     Ok(())
 }
+
+pub(crate) fn set_dylib_id_to_rpath(dylib_path: &Path) -> Result<()> {
+    // only do this for files that look like dylibs
+    if let Some(name) = dylib_path.file_name().and_then(|s| s.to_str()) {
+        if name.ends_with(".dylib") {
+            let new_id = format!("@rpath/{}", name);
+            Command::new(INSTALL_NAME_TOOL)
+                .arg("-id")
+                .arg(&new_id)
+                .arg(dylib_path)
+                .status()?;
+        }
+    }
+    Ok(())
+}

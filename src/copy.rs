@@ -7,7 +7,7 @@ use std::{
 
 use anyhow::{Context, Result};
 
-use crate::macho::{add_rpath_and_change_libraries, get_dylibs, is_mach_object};
+use crate::macho::{add_rpath_and_change_libraries, get_dylibs, is_mach_object, set_dylib_id_to_rpath};
 
 const NIX_STORE: &'static str = "/nix/store";
 
@@ -106,6 +106,8 @@ fn copy_path(src_path: &Path, dst_path: &Path, target_store: &Path) -> Result<()
                 let rpath = PathBuf::from_str("@loader_path")?.join(rel_store);
                 add_rpath_and_change_libraries(&dst_path, &rpath, changes)?;
             }
+
+            set_dylib_id_to_rpath(&dst_path)?;
         }
     }
 

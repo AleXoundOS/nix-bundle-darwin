@@ -38,7 +38,9 @@ pub(crate) fn get_dylibs(macho_path: &Path) -> Result<Vec<String>> {
         .iter()
         .flat_map(|o| o.load_commands_iterator())
         .flat_map(|cmd| match cmd.variant {
-            LcVariant::LoadDylib(dylib) => dylib.name.load_string().ok(),
+            LcVariant::LoadDylib(dylib)
+            | LcVariant::LoadWeakDylib(dylib)
+            | LcVariant::ReexportDylib(dylib) => dylib.name.load_string().ok(),
             _ => None,
         })
         .collect();
